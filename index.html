@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudySprint</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Навчальні спринти</p>
+      <h1>StudySprint</h1>
+    </div>
+    <div id="userHeader" class="header-user hidden">
+      <span id="headerUserName"></span>
+      <button id="remindersButton" class="button button-secondary reminder-header-button" type="button">
+        Нагадування <span id="remindersCount" class="count-badge hidden">0</span>
+      </button>
+      <button id="logoutButton" class="button button-secondary" type="button">Вийти</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section id="authSection" class="auth-layout">
+      <form id="loginForm" class="panel auth-card" novalidate>
+        <p class="eyebrow">Вхід</p>
+        <h2>Увійдіть у StudySprint</h2>
+        <label>
+          Email
+          <input id="loginEmailInput" type="email" autocomplete="email" required>
+        </label>
+        <label>
+          Пароль
+          <input id="loginPasswordInput" type="password" autocomplete="current-password" required>
+        </label>
+        <p id="loginError" class="error-message" role="alert"></p>
+        <button class="button button-primary" type="submit">Увійти</button>
+        <p class="auth-switch">Немає акаунта? <button id="showRegisterButton" type="button">Зареєструватися</button></p>
+      </form>
+
+      <form id="registerForm" class="panel auth-card hidden" novalidate>
+        <p class="eyebrow">Реєстрація</p>
+        <h2>Створіть акаунт</h2>
+        <label>
+          Ім'я
+          <input id="registerNameInput" type="text" maxlength="80" autocomplete="name" required>
+        </label>
+        <label>
+          Email
+          <input id="registerEmailInput" type="email" autocomplete="email" required>
+        </label>
+        <label>
+          Пароль
+          <input id="registerPasswordInput" type="password" autocomplete="new-password" required>
+        </label>
+        <label>
+          Підтвердження пароля
+          <input id="registerConfirmInput" type="password" autocomplete="new-password" required>
+        </label>
+        <p id="registerError" class="error-message" role="alert"></p>
+        <button class="button button-primary" type="submit">Створити акаунт</button>
+        <p class="auth-switch">Вже маєте акаунт? <button id="showLoginButton" type="button">Увійти</button></p>
+      </form>
+    </section>
+
+    <section id="appSection" class="workspace hidden">
+      <section class="panel profile-card">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">Профіль</p>
+            <h2>Дані користувача</h2>
+          </div>
+        </div>
+        <form id="profileForm" class="profile-grid" novalidate>
+          <label>
+            Ім'я
+            <input id="profileNameInput" type="text" maxlength="80" required>
+          </label>
+          <label>
+            Email
+            <input id="profileEmailInput" type="email" disabled>
+          </label>
+          <label>
+            Дата реєстрації
+            <input id="profileCreatedAtInput" type="text" disabled>
+          </label>
+          <div class="profile-actions">
+            <p id="profileMessage" class="form-message" role="status"></p>
+            <button class="button button-secondary" type="submit">Зберегти ім'я</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="migrationPanel" class="panel migration-panel hidden">
+        <div>
+          <p class="eyebrow">Міграція</p>
+          <h2>Знайдено локальні дані</h2>
+          <p class="muted">Можна перенести старий спринт і задачі з цього браузера у Firestore.</p>
+          <p id="migrationMessage" class="form-message" role="status"></p>
+        </div>
+        <div class="actions">
+          <button id="migrateDataButton" class="button button-primary" type="button">Перенести у Firestore</button>
+          <button id="skipMigrationButton" class="button button-secondary" type="button">Пізніше</button>
+        </div>
+      </section>
+
+      <p id="appError" class="error-message" role="alert"></p>
+      <div id="loadingState" class="panel loading-state hidden">Завантаження даних...</div>
+
+      <section id="emptyState" class="panel empty-state hidden">
+        <h2>Створіть перший навчальний спринт</h2>
+        <p>Додайте ціль, період навчання та задачі, щоб відстежувати прогрес підготовки.</p>
+        <div class="actions">
+          <button id="openSprintFormButton" class="button button-primary" type="button">Створити спринт</button>
+          <button id="loadDemoButton" class="button button-secondary" type="button">Завантажити демонстраційні дані</button>
+        </div>
+      </section>
+
+      <section id="sprintsWorkspace" class="sprints-layout hidden">
+        <aside class="panel sprints-sidebar">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Спринти</p>
+              <h2>Мої спринти</h2>
+            </div>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Списки спринтів">
+            <button id="activeTabButton" class="tab-button active" type="button" data-tab="active">Активні</button>
+            <button id="archiveTabButton" class="tab-button" type="button" data-tab="archive">Архів</button>
+          </div>
+          <button id="createSprintButton" class="button button-primary sidebar-button" type="button">Створити спринт</button>
+          <form id="joinSprintForm" class="join-form" novalidate>
+            <label>
+              Приєднатися до спринту
+              <input id="inviteCodeInput" type="text" maxlength="8" autocomplete="off" placeholder="AB12CD">
+            </label>
+            <button class="button button-secondary" type="submit">Приєднатися</button>
+            <p id="joinSprintMessage" class="form-message" role="status"></p>
+          </form>
+          <div id="sprintsList" class="sprints-list"></div>
+        </aside>
+
+        <section id="sprintSection" class="workspace hidden">
+          <article class="panel sprint-card">
+            <div class="card-heading">
+              <div>
+                <p id="sprintStatusLabel" class="eyebrow">Активний спринт</p>
+                <h2 id="sprintTitle"></h2>
+              </div>
+              <div class="actions sprint-actions">
+                <button id="editSprintButton" class="button button-secondary" type="button">Редагувати</button>
+                <button id="completeSprintButton" class="button button-secondary" type="button">Завершити</button>
+                <button id="archiveSprintButton" class="button button-secondary" type="button">Архівувати</button>
+                <button id="restoreSprintButton" class="button button-secondary hidden" type="button">Відновити</button>
+                <button id="deleteSprintButton" class="button button-danger" type="button">Видалити</button>
+              </div>
+            </div>
+            <p id="sprintDescription" class="muted"></p>
+            <div id="inviteCodePanel" class="invite-code-panel hidden">
+              <div>
+                <p class="eyebrow">Код запрошення</p>
+                <strong id="inviteCodeValue"></strong>
+                <p id="groupSprintOwner" class="muted"></p>
+              </div>
+              <button id="copyInviteCodeButton" class="button button-secondary" type="button">Скопіювати код</button>
+            </div>
+            <dl class="sprint-meta">
+              <div>
+                <dt>Період</dt>
+                <dd id="sprintPeriod"></dd>
+              </div>
+              <div>
+                <dt>Задачі</dt>
+                <dd><span id="taskCount"></span> / виконано <span id="doneTaskCount"></span></dd>
+              </div>
+              <div>
+                <dt>Виконання</dt>
+                <dd id="progressPercent"></dd>
+              </div>
+            </dl>
+            <div class="progress-track" aria-label="Прогрес виконання задач">
+              <div id="progressBar" class="progress-bar"></div>
+            </div>
+          </article>
+
+          <section id="membersPanel" class="panel members-panel hidden">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">Учасники</p>
+                <h2>Учасники спринту</h2>
+              </div>
+              <button id="leaveSprintButton" class="button button-danger hidden" type="button">Покинути спринт</button>
+            </div>
+            <div id="membersList" class="members-list"></div>
+          </section>
+
+          <section class="panel task-panel">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">План роботи</p>
+                <h2>Задачі</h2>
+              </div>
+              <button id="openTaskFormButton" class="button button-primary" type="button">Додати задачу</button>
+            </div>
+            <div id="tasksList" class="tasks-list"></div>
+          </section>
+        </section>
+
+        <section id="noSelectedSprintState" class="panel empty-state hidden">
+          <h2>Оберіть спринт</h2>
+          <p>Виберіть спринт зі списку або створіть новий.</p>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="sprintModal" class="modal">
+    <form id="sprintForm" class="modal-card" method="dialog" novalidate>
+      <div class="card-heading">
+        <h2 id="sprintModalTitle">Спринт</h2>
+        <button class="icon-button" type="button" data-close-modal="sprintModal" aria-label="Закрити">×</button>
+      </div>
+      <label>
+        Назва спринту
+        <input id="sprintNameInput" type="text" maxlength="80" required>
+      </label>
+      <fieldset id="sprintTypeField" class="radio-group">
+        <legend>Тип спринту</legend>
+        <label>
+          <input type="radio" name="sprintType" value="personal" checked>
+          Особистий
+        </label>
+        <label>
+          <input type="radio" name="sprintType" value="group">
+          Груповий
+        </label>
+      </fieldset>
+      <label>
+        Короткий опис
+        <textarea id="sprintDescriptionInput" rows="3" maxlength="300"></textarea>
+      </label>
+      <div class="form-grid">
+        <label>
+          Дата початку
+          <input id="sprintStartInput" type="date">
+        </label>
+        <label>
+          Дата завершення
+          <input id="sprintEndInput" type="date">
+        </label>
+      </div>
+      <p id="sprintError" class="error-message" role="alert"></p>
+      <div class="modal-actions">
+        <button class="button button-secondary" type="button" data-close-modal="sprintModal">Скасувати</button>
+        <button class="button button-primary" type="submit">Зберегти</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="taskModal" class="modal">
+    <form id="taskForm" class="modal-card" method="dialog" novalidate>
+      <div class="card-heading">
+        <h2 id="taskModalTitle">Задача</h2>
+        <button class="icon-button" type="button" data-close-modal="taskModal" aria-label="Закрити">×</button>
+      </div>
+      <label>
+        Назва задачі
+        <input id="taskNameInput" type="text" maxlength="100" required>
+      </label>
+      <label>
+        Опис
+        <textarea id="taskDescriptionInput" rows="3" maxlength="400"></textarea>
+      </label>
+      <label>
+        Дедлайн
+        <input id="taskDeadlineInput" type="datetime-local">
+      </label>
+      <label id="taskAssigneeLabel" class="hidden">
+        Виконавець
+        <select id="taskAssigneeInput"></select>
+      </label>
+      <p id="taskError" class="error-message" role="alert"></p>
+      <div class="modal-actions">
+        <button class="button button-secondary" type="button" data-close-modal="taskModal">Скасувати</button>
+        <button class="button button-primary" type="submit">Зберегти</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="remindersModal" class="modal reminders-modal">
+    <div class="modal-card">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">Нагадування</p>
+          <h2>Активні нагадування</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-modal="remindersModal" aria-label="Закрити">×</button>
+      </div>
+      <div class="actions reminder-actions">
+        <button id="markAllRemindersSeenButton" class="button button-secondary" type="button">Позначити всі як переглянуті</button>
+      </div>
+      <div id="remindersList" class="reminders-list"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="script.js?v=reminders-2"></script>
+</body>
+</html>
